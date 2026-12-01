@@ -25,6 +25,7 @@ from dotenv import load_dotenv
 from .answers import label
 from .applier import SafetyAbort, apply_plan, check_safety
 from . import candidates
+from .compare import render_comparison
 from .candidates import (build_candidate_file, clear_matching, drop_warnings, part_path, parts_of,
                          read_round, write_round)
 from .decider import DecideDeps, DecideError, DecideResult, decide
@@ -43,6 +44,7 @@ from .stores import MATHEM, STORES, WILLYS, Store, store_named
 from .willys.session import WillysSession
 
 SHOPPING_LIST = "03-handlingslista.md"
+COMPARISON = "06-jamforelse.md"
 WEEK_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 SEARCH_LIMIT = 10
 EXIT_OK, EXIT_ERROR, EXIT_UNDECIDED, EXIT_SAFETY, EXIT_MATCHING = 0, 1, 2, 3, 4
@@ -395,6 +397,25 @@ def cmd_sok(args: argparse.Namespace) -> int:
     return EXIT_OK
 
 
+def cmd_jamfor(args: argparse.Namespace) -> int:
+    week = _week(_root(args), args.vecka)
+    plans = []
+    for store in STORES.values():
+        path = week / store.plan_file
+        if path.is_file():
+            try:
+                plan = Plan.read(path)
+            except (ValueError, KeyError, TypeError) as err:
+                raise CliError(f"kunde inte läsa planen {path}: {err} — kör plan igen") from None
+            plans.append((store.label, plan, load_rules(store.rules_file).fees))
+    if len(plans) < 2:
+        raise CliError(f"jämför behöver en plan per butik i {week} — kör plan/decide för båda butikerna först")
+    text = render_comparison(week.name, plans)
+    (week / COMPARISON).write_text(text, encoding="utf-8")
+    print(text, end="")
+    return EXIT_OK
+
+
 # --- argument parsing ----------------------------------------------------------------
 
 class _Parser(argparse.ArgumentParser):
@@ -444,6 +465,11 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("sök", aliases=["sok"], parents=[shared], help="visa de 10 första sökträffarna")
     p.add_argument("term")
     p.set_defaults(func=cmd_sok)
+
+    p = sub.add_parser("jämför", aliases=["jamfor"], parents=[shared],
+                       help="jämför butikernas planer med och utan avgifter (loggar aldrig in)")
+    p.add_argument("vecka", nargs="?", help="veckomapp ÅÅÅÅ-MM-DD (standard: senaste)")
+    p.set_defaults(func=cmd_jamfor)
     return parser
 
 

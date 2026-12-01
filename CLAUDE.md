@@ -25,6 +25,7 @@ YYYY-MM-DD/                          # Date-based meal planning folders (gitigno
 ├── 06-mathem-plan.json              # Mathem cart plan (mathem-cart plan, experimental)
 ├── 06-willys-*.json/.md, .willys-*/ # Same files for Willys (mathem-cart --butik willys)
 ├── 06-mathem-varukorg.md            # Human-readable cart report (mathem-cart)
+├── 06-jamforelse.md                 # Mathem vs Willys cost, with and without fees (mathem-cart jämför)
 ├── 06-mathem-kandidater.json        # Candidates for the matcher agents (mathem-cart, no prices)
 ├── .mathem-matchning/               # Per-part candidate files + matcher answers per round (mathem-cart)
 └── .mathem-cache/                   # Mathem search cache, 24 h (mathem-cart)
@@ -230,7 +231,8 @@ about the enabled ones, in this order, and run each in the **main conversation**
   - **One road to the store**: the CLI's per-store allowlist. Never add a store MCP (e.g. cartway: its cart tools would bypass `apply`'s checks and the user's yes).
   - **Flow** (plan → matcher agents → `decide` → questions → `apply`): see `.claude/skills/mathem-cart/SKILL.md`. `apply` runs only on the user's explicit yes to the confirmation question in step 6 of that skill — subagents never run it.
   - **Credentials**: `MATHEM_EMAIL`/`MATHEM_PASSWORD`, `WILLYS_USERNAME`/`WILLYS_PASSWORD`, `BOT_CONTACT` or `MATHEM_BOT_CONTACT` (the user's own contact) in `.env` — gitignored, never committed, never printed, never written by Claude.
-  - Commands: `uv run --project tools/mathem_cart mathem-cart plan|decide|apply|pin|sök [--butik willys]`.
+  - Commands: `uv run --project tools/mathem_cart mathem-cart plan|decide|apply|pin|sök|jämför [--butik willys]`.
+  - **Cost comparison** (both stores enabled): after Phase 3, ask "Vill du jämföra kostnaden på Mathem och Willys, med och utan avgifter?". It plans both stores and runs `jämför`, with fees taken from `avgifter` in `<butik>-regler.yaml`. Nothing goes in a cart.
   - Design: `docs/design/mathem-varukorg.md`, matching: `docs/design/mathem-matchning.md`, stores: `docs/design/varukorg-butiker.md`; usage: `tools/mathem_cart/README.md`.
 
 ### Language & Units

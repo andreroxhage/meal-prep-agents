@@ -262,6 +262,23 @@ Agenterna skickas ut härifrån; en subagent kan inte skicka ut agenter.
    `## Resultat i varukorgen`. Avsluta med:
    **Ingen beställning är gjord — kontrollera varukorgen och beställ själv i <Butik>-appen.**
 
+## Bara jämförelse
+
+Körs när användaren vill jämföra butikerna (frågan efter Fas 3, eller "jämför Mathem och
+Willys"). Ingen inloggning och ingen `apply`.
+
+1. Gör steg 0–5 för `mathem`, sedan för `willys`, med samma `--hoppa` för båda butikerna. Den
+   som hoppas över i en butik ska hoppas över i båda, annars blir summorna olika varor. Steg 2
+   kräver bara kontaktadressen.
+2. Kör `uv run --project tools/mathem_cart mathem-cart jämför <vecka>`. Den läser båda
+   planerna och avgifterna under `avgifter` i `<butik>-regler.yaml` och skriver
+   `06-jamforelse.md`.
+3. Visa tabellen, billigast med och utan avgifter, och raderna `Bara i …-planen`. Säg att
+   avgifterna är ungefärliga och står i `<butik>-regler.yaml`, och att leveransavgiften
+   kan variera med tid och område.
+4. Fråga sedan om användaren vill fylla varukorgen i någon av butikerna. Ett ja där är inte
+   ett ja till `apply`: gå till steg 6 för den butiken och ställ frågan där.
+
 ## Felsökning
 
 Läs [felsokning.md](felsokning.md) när ett kommando ger en exitkod eller ett meddelande som stegen ovan inte täcker.

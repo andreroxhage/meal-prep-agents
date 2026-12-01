@@ -4,6 +4,14 @@
 säkerhet:
   max_antal_per_rad: 10
   plan_max_ålder_h: 24
+# Avgifter per beställning, bara för `mathem-cart jämför`. Ändra när butiken ändrar dem.
+# Hämtat 2026-12-01 från jämförelsesidor, inte från Mathem själv (overifierat): leverans 0–59 kr
+# beroende på tid (högsta värdet används), 95 kr för liten varukorg, fri leverans från 800 kr.
+avgifter:
+  plock_kr: 0
+  leverans_kr: 59
+  liten_varukorg_kr: 95
+  fri_leverans_från_kr: 800
 standard:
   max_överköp: 0.25
   # Storpack: varor som är frysbara eller bra att ha hemma (storpack: ja nedan, eller

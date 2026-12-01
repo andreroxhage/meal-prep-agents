@@ -183,6 +183,13 @@ Ge agenten:
 
 Agenten skriver `03-handlingslista.md`.
 
+### Tillval: jämför Mathem och Willys
+
+Bara när både `integrations.mathem.enabled` och `integrations.willys.enabled` är `true`.
+Fråga efter handlingslistan: **"Vill du jämföra kostnaden på Mathem och Willys, med och utan
+avgifter?"** Om ja: kör `mathem-cart` i läget **Bara jämförelse** (se
+[mathem-cart](../mathem-cart/SKILL.md#bara-jämförelse)). Inget läggs i någon varukorg.
+
 ### STOPP (obligatorisk)
 Fråga: **"Vill du att jag skapar receptsamling och meal prep-plan nu?"**
 

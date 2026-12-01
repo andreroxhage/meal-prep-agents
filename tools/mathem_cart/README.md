@@ -31,6 +31,9 @@ Kör med `uv run --project tools/mathem_cart mathem-cart <kommando>`.
 - `apply [ÅÅÅÅ-MM-DD]` — lägger planens rader i en tom varukorg och jämför efteråt.
 - `pin <ingrediens> [produkt-id] [--fast] [--sök TERM]` — sparar val i `mathem-pins.local.yaml` (gitignorerad; formatet står i `mathem-pins.example.yaml`).
 - `sök <term>` — visar de 10 första sökträffarna (id, namn, förpackning, pris, jämförpris, kampanj).
+- `jämför [ÅÅÅÅ-MM-DD]` — jämför veckans planer i alla butiker med och utan avgifter och skriver
+  `06-jamforelse.md`. Avgifterna står under `avgifter` i `<butik>-regler.yaml` (plock, leverans,
+  liten varukorg, fri leverans från). Kräver en plan per butik. Loggar aldrig in.
 
 Gemensamma flaggor: `--root`, `--regler`, `--pins`. Exitkoder: 0 ok, 2 oavgjort, 3 säkerhetsstopp,
 4 matchning behövs, 1 fel.

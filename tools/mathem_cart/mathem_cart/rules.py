@@ -39,6 +39,20 @@ class CategoryRule:
 
 
 @dataclass(frozen=True, slots=True)
+class Fees:
+    """Order fees from the `avgifter` block, used only by `jämför` (never by plan or apply)."""
+
+    picking_kr: float = 0.0
+    delivery_kr: float = 0.0
+    small_basket_kr: float = 0.0
+    free_delivery_from_kr: float | None = None   # from this total, delivery and small-basket fees are 0
+
+    def for_total(self, total_kr: float) -> float:
+        free = self.free_delivery_from_kr is not None and total_kr >= self.free_delivery_from_kr
+        return self.picking_kr + (0.0 if free else self.delivery_kr + self.small_basket_kr)
+
+
+@dataclass(frozen=True, slots=True)
 class Rules:
     max_count_per_line: int = 10
     plan_max_age_h: float = 24.0
@@ -52,6 +66,7 @@ class Rules:
     frozen_ok_words: tuple[str, ...] = ()                                    # tillåt_fryst
     staples: Mapping[str, StockUp] = field(default_factory=dict)             # basvaror: head noun -> limits
     staple_exceptions: tuple[str, ...] = ()                                  # basvaror.utom, casefolded
+    fees: Fees = field(default_factory=Fees)                                 # avgifter
 
     def bought_elsewhere(self, item_name: str) -> str | None:
         """The place an item is bought instead of this store, when its head noun is a listed word.
@@ -242,7 +257,15 @@ def parse_rules(data: Mapping[str, Any]) -> Rules:
     max_count = _number(safety.get("max_antal_per_rad", 10), "säkerhet.max_antal_per_rad")
     if max_count != int(max_count) or max_count < 1:
         raise RulesError(f"säkerhet.max_antal_per_rad måste vara ett positivt heltal, inte {max_count}")
+    fees_raw = _mapping(data.get("avgifter"), "avgifter")
+    free_from = fees_raw.get("fri_leverans_från_kr")
+    fees = Fees(
+        picking_kr=_number(fees_raw.get("plock_kr", 0), "avgifter.plock_kr"),
+        delivery_kr=_number(fees_raw.get("leverans_kr", 0), "avgifter.leverans_kr"),
+        small_basket_kr=_number(fees_raw.get("liten_varukorg_kr", 0), "avgifter.liten_varukorg_kr"),
+        free_delivery_from_kr=None if free_from is None else _number(free_from, "avgifter.fri_leverans_från_kr"))
     return Rules(
+        fees=fees,
         max_count_per_line=int(max_count),
         plan_max_age_h=_number(safety.get("plan_max_ålder_h", 24), "säkerhet.plan_max_ålder_h"),
         default_max_overshoot=default_cap,
