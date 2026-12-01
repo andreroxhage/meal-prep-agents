@@ -108,9 +108,10 @@ Tillåtna anrop (`willys/session.py`):
 
 1. Om Willys kant släpper igenom varukorgsanrop utan cartways webbläsarhuvuden. Gör den
    inte det stoppar `apply` med ett HTTP-fel innan något läggs i varukorgen.
-2. Hur `_KG`-varor räknas: vi skickar antal styck (`pickUnit: pieces`). cartway säger att
-   varukorgen visar vikt i gram för sådana rader; jämförelsen efteråt kan då visa en
-   avvikelse som användaren kontrollerar i appen.
+2. ~~Hur `_KG`-varor räknas.~~ Löst 2026-12-01 mot en riktig varukorg: vi skickar antal
+   styck (`pickUnit: pieces`). Raden har då vikten i gram i `quantity` (9 morötter → 900) och
+   antalet styck i `pickQuantity`, så `cart_from_willys` läser `pickQuantity` när
+   `pickUnit.code` är `pieces`.
 3. Om Willys Plus-priser (`LOYALTY`) gäller kontot.
 
 ## 5. Regler per butik

@@ -36,10 +36,12 @@ def cart_from_willys(data: Mapping[str, Any]) -> Cart:
         if not isinstance(raw, Mapping) or not raw.get("code"):
             raise MathemProtocolError(f"GET {CART_PATH}: en rad saknar 'code'")
         qty = raw.get("quantity")
+        # A _KG line bought in pieces reports grams in 'quantity' and the pieces in 'pickQuantity'.
+        pick_unit = raw.get("pickUnit")
+        if isinstance(pick_unit, Mapping) and pick_unit.get("code") == "pieces" and "pickQuantity" in raw:
+            qty = raw["pickQuantity"]
         if not isinstance(qty, (int, float)) or isinstance(qty, bool):
             raise MathemProtocolError(f"GET {CART_PATH}: raden {raw['code']} saknar 'quantity'")
-        # shortcut: _KG lines may report grams, not pieces (open item 2 in the design note); a
-        # mismatch shows up as a difference in the apply report, never as a silent pass.
         lines.append(CartLine(norm_id(raw["code"]), str(raw.get("name") or ""), int(qty),
                               None if raw.get("outOfStock") is None else not raw["outOfStock"]))
     return Cart(tuple(lines))

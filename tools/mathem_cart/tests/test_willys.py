@@ -280,6 +280,18 @@ def test_cart_parse_fails_closed():
             cart_from_willys(bad)
 
 
+def test_cart_reads_pieces_for_weighed_lines():
+    # Shape from a real cart (2026-12-01): 9 carrots of ca 100 g read back as quantity 900.
+    pieces = {"code": "pieces", "name": "st"}
+    cart = cart_from_willys({"totalItems": 3, "products": [
+        {"code": "100148868_KG", "name": "Morot", "quantity": 900, "pickQuantity": 9, "pickUnit": pieces},
+        {"code": "100812738_ST", "name": "Ris", "quantity": 1, "pickQuantity": 1, "pickUnit": pieces}]})
+    assert cart.quantity_of("100148868_KG") == 9 and cart.quantity_of("100812738_ST") == 1
+    with pytest.raises(MathemProtocolError):
+        cart_from_willys({"products": [{"code": "1_KG", "quantity": 900, "pickQuantity": None,
+                                        "pickUnit": pieces}]})
+
+
 def test_add_sets_current_plus_delta_with_csrf():
     state = {"101106287_ST": 1}
     posts = []
