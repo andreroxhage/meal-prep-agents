@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 import re
 from dataclasses import dataclass, field, replace
 from pathlib import Path
@@ -46,10 +47,22 @@ class Fees:
     delivery_kr: float = 0.0
     small_basket_kr: float = 0.0
     free_delivery_from_kr: float | None = None   # from this total, delivery and small-basket fees are 0
+    # Boxes (Mathem) or bags (Willys): one per `packaging_goods_kr_each` of goods, at least
+    # `packaging_min`. The store decides the real count at packing, so this is an estimate.
+    packaging_kr_each: float = 0.0
+    packaging_goods_kr_each: float = 0.0
+    packaging_min: int = 0
+
+    def packaging_count(self, total_kr: float) -> int:
+        if self.packaging_kr_each <= 0:
+            return 0
+        by_goods = math.ceil(total_kr / self.packaging_goods_kr_each) if self.packaging_goods_kr_each > 0 else 0
+        return max(self.packaging_min, by_goods)
 
     def for_total(self, total_kr: float) -> float:
         free = self.free_delivery_from_kr is not None and total_kr >= self.free_delivery_from_kr
-        return self.picking_kr + (0.0 if free else self.delivery_kr + self.small_basket_kr)
+        packaging = self.packaging_count(total_kr) * self.packaging_kr_each
+        return self.picking_kr + packaging + (0.0 if free else self.delivery_kr + self.small_basket_kr)
 
 
 @dataclass(frozen=True, slots=True)
@@ -259,11 +272,16 @@ def parse_rules(data: Mapping[str, Any]) -> Rules:
         raise RulesError(f"säkerhet.max_antal_per_rad måste vara ett positivt heltal, inte {max_count}")
     fees_raw = _mapping(data.get("avgifter"), "avgifter")
     free_from = fees_raw.get("fri_leverans_från_kr")
+    packaging = _mapping(fees_raw.get("förpackning"), "avgifter.förpackning")
     fees = Fees(
         picking_kr=_number(fees_raw.get("plock_kr", 0), "avgifter.plock_kr"),
         delivery_kr=_number(fees_raw.get("leverans_kr", 0), "avgifter.leverans_kr"),
         small_basket_kr=_number(fees_raw.get("liten_varukorg_kr", 0), "avgifter.liten_varukorg_kr"),
-        free_delivery_from_kr=None if free_from is None else _number(free_from, "avgifter.fri_leverans_från_kr"))
+        free_delivery_from_kr=None if free_from is None else _number(free_from, "avgifter.fri_leverans_från_kr"),
+        packaging_kr_each=_number(packaging.get("styck_kr", 0), "avgifter.förpackning.styck_kr"),
+        packaging_goods_kr_each=_number(packaging.get("varor_kr_per_styck", 0),
+                                        "avgifter.förpackning.varor_kr_per_styck"),
+        packaging_min=int(_number(packaging.get("minst", 0), "avgifter.förpackning.minst")))
     return Rules(
         fees=fees,
         max_count_per_line=int(max_count),

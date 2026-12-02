@@ -275,7 +275,8 @@ Willys"). Ingen inloggning och ingen `apply`.
    `06-jamforelse.md`.
 3. Visa tabellen, billigast med och utan avgifter, och raderna `Bara i …-planen`. Säg att
    avgifterna är ungefärliga och står i `<butik>-regler.yaml`, och att leveransavgiften
-   kan variera med tid och område.
+   kan variera med tid och område. Willys plock och leverans är kontrollerade mot kvitton;
+   Mathems leveransavgift under 800 kr är det inte.
 4. Fråga sedan om användaren vill fylla varukorgen i någon av butikerna. Ett ja där är inte
    ett ja till `apply`: gå till steg 6 för den butiken och ställ frågan där.
 

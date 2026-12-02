@@ -5,13 +5,20 @@ säkerhet:
   max_antal_per_rad: 10
   plan_max_ålder_h: 24
 # Avgifter per beställning, bara för `mathem-cart jämför`. Ändra när butiken ändrar dem.
-# Hämtat 2026-12-01 från jämförelsesidor, inte från Mathem själv (overifierat): leverans 0–59 kr
-# beroende på tid (högsta värdet används), 95 kr för liten varukorg, fri leverans från 800 kr.
+# Leverans: 0–59 kr beroende på tid (högsta värdet används), 95 kr för liten varukorg och fri
+# leverans från 800 kr enligt jämförelsesidor 2026-12-01. Kvitton aug–nov 2026 (ca 800–2 400 kr)
+# har ingen leveransrad alls, vilket stämmer med gränsen men inte bevisar beloppen under den.
+# Ingen plockavgift på något kvitto. Lådor (verifierat mot kvitton): 7 kr styck, 2–4 lådor per
+# beställning, ungefär en per 650 kr varor. Pant räknas inte: den får man tillbaka.
 avgifter:
   plock_kr: 0
   leverans_kr: 59
   liten_varukorg_kr: 95
   fri_leverans_från_kr: 800
+  förpackning:
+    styck_kr: 7
+    varor_kr_per_styck: 650
+    minst: 2
 standard:
   max_överköp: 0.25
   # Storpack: varor som är frysbara eller bra att ha hemma (storpack: ja nedan, eller

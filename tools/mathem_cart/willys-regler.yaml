@@ -8,13 +8,20 @@ säkerhet:
   max_antal_per_rad: 10
   plan_max_ålder_h: 24
 # Avgifter per beställning, bara för `mathem-cart jämför`. Ändra när butiken ändrar dem.
-# Hämtat 2026-12-01 från jämförelsesidor, inte från Willys själv (overifierat): plockavgift
-# 59 kr och hemleverans 99 kr (99–109 kr beroende på område). Hämtar du i butik: leverans_kr 0.
+# Verifierat mot kvitton nov 2025–dec 2026: plockavgift 59 kr och hemleverans 99 kr på varje
+# beställning, oavsett veckodag, tid och varuvärde (ca 1 000–1 850 kr); ingen gräns tar bort dem.
+# Jämförelsesidor anger 99–109 kr i leverans beroende på område. Hämtar du i butik: leverans_kr 0.
+# Kassar: 2,50 kr styck, 4–6 per beställning, ungefär en per 300 kr varor (Willys lägger dem
+# bland varorna på kvittot). Rabattkoder och värdechecker dras från varorna, aldrig avgifterna.
 avgifter:
   plock_kr: 59
   leverans_kr: 99
   liten_varukorg_kr: 0
   fri_leverans_från_kr: null
+  förpackning:
+    styck_kr: 2.5
+    varor_kr_per_styck: 300
+    minst: 1
 standard:
   max_överköp: 0.25
   # Storpack: varor som är frysbara eller bra att ha hemma (storpack: ja nedan, eller
