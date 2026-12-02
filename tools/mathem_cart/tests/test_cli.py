@@ -9,6 +9,7 @@ from mathem_cart import cli
 from mathem_cart.mathem.session import MathemSession
 from mathem_cart.plan_model import Candidate
 from mathem_cart.shopping_list import parse_line
+from mathem_cart.stores import STORES
 
 FIX = Path(__file__).parent / "fixtures"
 LIST = "## Mejeri & Ägg\n- 3 dl vispgrädde\n## Kött & Fisk\n- 1,2 kg kycklingfilé\n"
@@ -370,3 +371,18 @@ def test_alcohol_is_in_ej_med_and_never_matched(repo, monkeypatch):
     assert "torrt vitt vin" not in {v["vara"] for b in file["batcher"] for v in b["varor"]}
     cli.main(["decide", "--no-input", *extra])
     assert "torrt vitt vin (köps på Systembolaget)" in plan_json(week)["ej_med"]
+
+
+def test_jamfor_regler_replaces_only_the_butik_stores_fees(repo):
+    tmp, week, extra = repo
+    write_plan(week, datetime.now(timezone.utc))
+    willys_plan = (week / "06-mathem-plan.json").read_text(encoding="utf-8")
+    (week / "06-willys-plan.json").write_text(willys_plan, encoding="utf-8")
+    rules = tmp / "min-willys.yaml"
+    committed = STORES["willys"].rules_file.read_text(encoding="utf-8")   # pick up in store, no bags
+    rules.write_text(committed.replace("leverans_kr: 99", "leverans_kr: 0").replace("styck_kr: 2.5", "styck_kr: 0"),
+                     encoding="utf-8")
+    assert cli.main(["jämför", "--butik", "willys", "--regler", str(rules), *extra]) == 0
+    text = (week / "06-jamforelse.md").read_text(encoding="utf-8")
+    assert "| Willys | 27,20 kr | 59,00 kr |" in text           # no delivery, no bags from the custom file
+    assert "| Mathem | 27,20 kr | 168,00 kr |" in text           # committed Mathem file: 59 + 95 + 2 boxes

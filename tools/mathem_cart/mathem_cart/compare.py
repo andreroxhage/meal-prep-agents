@@ -19,6 +19,8 @@ def render_comparison(week: str, plans: Sequence[tuple[str, Plan, Fees]]) -> str
            "| Butik | Varor | Avgifter | Totalt |", "| --- | --- | --- | --- |"]
     out += [f"| {label} | {fmt_kr(goods)} | {fmt_kr(fee)} | {fmt_kr(goods + fee)} |"
             for label, _, goods, fee in rows]
+    out += [f"{label}: avgifterna innehåller ca {n} lådor eller påsar à {fmt_kr(fees.packaging_kr_each)}"
+            for label, plan, fees in plans if (n := fees.packaging_count(plan.total_kr))]
     out.append("")
     for title, key in (("utan avgifter", lambda r: r[2]), ("med avgifter", lambda r: r[2] + r[3])):
         ranked = sorted(rows, key=key)

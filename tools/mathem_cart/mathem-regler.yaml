@@ -10,6 +10,8 @@ säkerhet:
 # har ingen leveransrad alls, vilket stämmer med gränsen men inte bevisar beloppen under den.
 # Ingen plockavgift på något kvitto. Lådor (verifierat mot kvitton): 7 kr styck, 2–4 lådor per
 # beställning, ungefär en per 650 kr varor. Pant räknas inte: den får man tillbaka.
+# Liten varukorg: utan liten_varukorg_under_kr gäller avgiften upp till fri_leverans_från_kr.
+# Ett kundomdöme anger ca 100 kr under ca 800 kr, vilket stämmer; overifierat hos Mathem.
 avgifter:
   plock_kr: 0
   leverans_kr: 59
