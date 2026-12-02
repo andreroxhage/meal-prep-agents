@@ -33,8 +33,9 @@ Kör med `uv run --project tools/mathem_cart mathem-cart <kommando>`.
 - `sök <term>` — visar de 10 första sökträffarna (id, namn, förpackning, pris, jämförpris, kampanj).
 - `jämför [ÅÅÅÅ-MM-DD]` — jämför veckans planer i alla butiker med och utan avgifter och skriver
   `06-jamforelse.md`. Avgifterna står under `avgifter` i `<butik>-regler.yaml` (plock, leverans,
-  liten varukorg, fri leverans från, och lådor eller kassar under `förpackning`). Kräver en plan
-  per butik. Loggar aldrig in.
+  liten varukorg och gränsen för den, fri leverans från, och lådor eller kassar under
+  `förpackning`). `--regler` byter regelfil för butiken i `--butik`; den andra butiken behåller sin.
+  Kräver en plan per butik. Loggar aldrig in.
 
 Gemensamma flaggor: `--root`, `--regler`, `--pins`. Exitkoder: 0 ok, 2 oavgjort, 3 säkerhetsstopp,
 4 matchning behövs, 1 fel.

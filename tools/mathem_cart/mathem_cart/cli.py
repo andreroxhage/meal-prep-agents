@@ -407,7 +407,9 @@ def cmd_jamfor(args: argparse.Namespace) -> int:
                 plan = Plan.read(path)
             except (ValueError, KeyError, TypeError) as err:
                 raise CliError(f"kunde inte läsa planen {path}: {err} — kör plan igen") from None
-            plans.append((store.label, plan, load_rules(store.rules_file).fees))
+            # --regler replaces the rule file of the --butik store only; the other keeps its own.
+            rules = _rules(args) if args.regler and store.name == args.butik else load_rules(store.rules_file)
+            plans.append((store.label, plan, rules.fees))
     if len(plans) < 2:
         raise CliError(f"jämför behöver en plan per butik i {week} — kör plan/decide för båda butikerna först")
     text = render_comparison(week.name, plans)

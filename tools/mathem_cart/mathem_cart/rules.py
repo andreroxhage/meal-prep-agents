@@ -16,6 +16,9 @@ from .shopping_list import _parse_amount
 from .units import Amount, Conversions, to_base
 
 REQUIRE_PREFIXES = ("märkning:", "namn:")
+FEE_KEYS = frozenset({"plock_kr", "leverans_kr", "liten_varukorg_kr", "liten_varukorg_under_kr",
+                      "fri_leverans_från_kr", "förpackning"})
+PACKAGING_KEYS = frozenset({"styck_kr", "varor_kr_per_styck", "minst"})
 
 
 MATCHING_REMOVED = ("matchning.läge och matchning.tröskel används inte längre (Laya är borttaget; "
@@ -47,6 +50,7 @@ class Fees:
     delivery_kr: float = 0.0
     small_basket_kr: float = 0.0
     free_delivery_from_kr: float | None = None   # from this total, delivery and small-basket fees are 0
+    small_basket_under_kr: float | None = None   # small-basket fee only below this; None: the free limit
     # Boxes (Mathem) or bags (Willys): one per `packaging_goods_kr_each` of goods, at least
     # `packaging_min`. The store decides the real count at packing, so this is an estimate.
     packaging_kr_each: float = 0.0
@@ -61,8 +65,10 @@ class Fees:
 
     def for_total(self, total_kr: float) -> float:
         free = self.free_delivery_from_kr is not None and total_kr >= self.free_delivery_from_kr
+        small = not free and (self.small_basket_under_kr is None or total_kr < self.small_basket_under_kr)
         packaging = self.packaging_count(total_kr) * self.packaging_kr_each
-        return self.picking_kr + packaging + (0.0 if free else self.delivery_kr + self.small_basket_kr)
+        return (self.picking_kr + packaging + (0.0 if free else self.delivery_kr)
+                + (self.small_basket_kr if small else 0.0))
 
 
 @dataclass(frozen=True, slots=True)
@@ -272,16 +278,26 @@ def parse_rules(data: Mapping[str, Any]) -> Rules:
         raise RulesError(f"säkerhet.max_antal_per_rad måste vara ett positivt heltal, inte {max_count}")
     fees_raw = _mapping(data.get("avgifter"), "avgifter")
     free_from = fees_raw.get("fri_leverans_från_kr")
+    small_under = fees_raw.get("liten_varukorg_under_kr")
     packaging = _mapping(fees_raw.get("förpackning"), "avgifter.förpackning")
+    warnings += tuple(f"okänd nyckel {where}.{k} ignoreras (stavfel?)"
+                      for where, block, known in (("avgifter", fees_raw, FEE_KEYS),
+                                                  ("avgifter.förpackning", packaging, PACKAGING_KEYS))
+                      for k in block if k not in known)
+    packaging_min = _number(packaging.get("minst", 0), "avgifter.förpackning.minst")
+    if not math.isfinite(packaging_min) or packaging_min != int(packaging_min) or packaging_min < 0:
+        raise RulesError(f"avgifter.förpackning.minst måste vara ett heltal, 0 eller mer, inte {packaging_min}")
     fees = Fees(
         picking_kr=_number(fees_raw.get("plock_kr", 0), "avgifter.plock_kr"),
         delivery_kr=_number(fees_raw.get("leverans_kr", 0), "avgifter.leverans_kr"),
         small_basket_kr=_number(fees_raw.get("liten_varukorg_kr", 0), "avgifter.liten_varukorg_kr"),
         free_delivery_from_kr=None if free_from is None else _number(free_from, "avgifter.fri_leverans_från_kr"),
+        small_basket_under_kr=None if small_under is None else _number(small_under,
+                                                                        "avgifter.liten_varukorg_under_kr"),
         packaging_kr_each=_number(packaging.get("styck_kr", 0), "avgifter.förpackning.styck_kr"),
         packaging_goods_kr_each=_number(packaging.get("varor_kr_per_styck", 0),
                                         "avgifter.förpackning.varor_kr_per_styck"),
-        packaging_min=int(_number(packaging.get("minst", 0), "avgifter.förpackning.minst")))
+        packaging_min=int(packaging_min))
     return Rules(
         fees=fees,
         max_count_per_line=int(max_count),
