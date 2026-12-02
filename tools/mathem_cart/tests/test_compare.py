@@ -20,9 +20,25 @@ def test_fees_drop_delivery_from_free_limit():
     assert Fees(59, 99).for_total(5000) == 158
 
 
+def test_packaging_counts_one_per_goods_step_with_a_minimum():
+    boxes = Fees(packaging_kr_each=7, packaging_goods_kr_each=650, packaging_min=2)
+    assert boxes.packaging_count(100) == 2 and boxes.packaging_count(1300) == 2
+    assert boxes.packaging_count(1300.01) == 3 and boxes.for_total(2000) == 28
+    assert Fees(packaging_kr_each=2.5).packaging_count(5000) == 0   # no step, no minimum
+    assert Fees(packaging_goods_kr_each=300).packaging_count(5000) == 0   # free bags
+
+
+def test_committed_fees_match_receipts():
+    mathem, willys = (load_rules(STORES[s].rules_file).fees for s in ("mathem", "willys"))
+    assert mathem.for_total(1376.67) == 21       # free delivery, 3 boxes
+    assert willys.for_total(1024.66) == 158 + 4 * 2.5
+
+
 def test_fees_parse_and_default_to_zero():
     assert parse_rules({}).fees.for_total(100) == 0
     assert parse_rules({"avgifter": {"leverans_kr": 49, "fri_leverans_från_kr": 500}}).fees.for_total(499) == 49
+    packed = parse_rules({"avgifter": {"förpackning": {"styck_kr": "2,5", "varor_kr_per_styck": 300, "minst": 1}}})
+    assert packed.fees.for_total(0) == 2.5 and packed.fees.for_total(1000) == 10
     for store in STORES.values():   # the committed rule files load
         assert load_rules(store.rules_file).fees.for_total(0) >= 0
 

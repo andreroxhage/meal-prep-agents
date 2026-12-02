@@ -8,8 +8,8 @@ står här.
 ## Varför
 
 En jämförelse av en riktig vecka (37 varor, 2026-11-23) gav Willys ca 1 029 kr för varorna
-mot Mathems 1 306 kr, alltså ca 21 % billigare, före avgifter (Willys ca 158 kr i
-leverans och plock enligt tredjepartssidor, ej verifierat). Ägaren vill kunna välja en
+mot Mathems 1 306 kr, alltså ca 21 % billigare, före avgifter (Willys 158 kr i
+leverans och plock, verifierat mot kvitton; se `avgifter` i `<butik>-regler.yaml`). Ägaren vill kunna välja en
 billigare butik utan att tappa det granskade flödet plan → matchning med agenter →
 decide → frågor → apply.
 
